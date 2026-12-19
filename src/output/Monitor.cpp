@@ -617,6 +617,8 @@ bool CMonitor::applyMonitorRuleSoft(Config::CMonitorRule&& pMonitorRule) {
         m_maxLuminance    = m_activeMonitorRule.m_maxLuminance;
         m_maxAvgLuminance = m_activeMonitorRule.m_maxAvgLuminance;
 
+        m_referenceLuminance = m_activeMonitorRule.m_referenceLuminance;
+
         applyCMType(m_cmType, m_sdrEotf);
 
         m_sdrSaturation = m_activeMonitorRule.m_sdrSaturation;
@@ -2018,6 +2020,8 @@ uint16_t CMonitor::isDSBlocked(bool full) {
             reasons |= DS_BLOCK_CM; // block SDR that needs CM while non-shader CM isn't available
         else if (surfaceIsHDR && CM->imageDescription().getPrimaries() != NColorPrimaries::BT2020)
             reasons |= DS_BLOCK_CM; // block HDR with primaries other than the signalled ones
+        else if (surfaceIsHDR && m_referenceLuminance > 0 && CM->imageDescription().luminances.reference != m_imageDescription->value().luminances.reference)
+            reasons |= DS_BLOCK_CM; // block HDR that has to be rescaled to the configured reference white
     }
 
     return reasons;
@@ -2386,6 +2390,10 @@ float CMonitor::maxCLL() {
     return m_maxLuminance >= 0 ? m_maxLuminance : (m_output->parsedEDID.hdrMetadata.has_value() ? m_output->parsedEDID.hdrMetadata->desiredContentMaxLuminance : 0);
 }
 
+int CMonitor::referenceLuminance() {
+    return m_referenceLuminance > 0 ? m_referenceLuminance : sc<int>(HDR_REF_LUMINANCE);
+}
+
 bool CMonitor::wantsWideColor() {
     const auto& DESC = m_imageDescription->value();
     return supportsWideColor() && (wantsHDR() || (DESC.primariesNameSet && DESC.primariesNamed == CM_PRIMARIES_BT2020));
@@ -2470,7 +2478,7 @@ NColorManagement::PImageDescription CMonitor::getHDRImageDescription(NCMType::eC
         .masteringPrimaries  = masteringPrimaries,
         .luminances          = {.min       = minLuminance() >= 0 ? minLuminance() : defaultHDR.getTFMinLuminance(),
                                 .max       = maxLuminance() > 0 ? sc<uint32_t>(maxLuminance()) : sc<uint32_t>(defaultHDR.getTFMaxLuminance()),
-                                .reference = sc<uint32_t>(defaultHDR.getTFRefLuminance())},
+                                .reference = sc<uint32_t>(referenceLuminance())},
         .masteringLuminances = getMasteringLuminances(),
         .maxCLL              = maxCLL(),
         .maxFALL             = maxFALL(),

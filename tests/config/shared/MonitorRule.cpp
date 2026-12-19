@@ -11,3 +11,13 @@ TEST(MonitorRule, sdrEotfChangeIsASoftMismatch) {
     other.m_sdrEotf = NTransferFunction::TF_GAMMA22;
     EXPECT_EQ(rule.compare(other), COMPARISON_SOFT_MISMATCH);
 }
+
+TEST(MonitorRule, referenceLuminanceChangeIsASoftMismatch) {
+    CMonitorRule rule, other;
+
+    other.m_referenceLuminance = 100;
+    EXPECT_EQ(rule.compare(other), COMPARISON_SOFT_MISMATCH);
+
+    rule.m_referenceLuminance = 100;
+    EXPECT_EQ(rule.compare(other), COMPARISON_FULL_MATCH);
+}

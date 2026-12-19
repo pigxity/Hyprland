@@ -347,6 +347,7 @@ namespace Monitor {
         int                                                         maxAvgLuminance(int defaultValue = 80);
         float                                                       maxFALL();
         float                                                       maxCLL();
+        int                                                         referenceLuminance();
 
         bool                                                        wantsWideColor();
         bool                                                        wantsHDR();
@@ -438,10 +439,11 @@ namespace Monitor {
             CHyprSignalListener commitResult;
         } m_listeners;
 
-        int   m_supportsWideColor = 0;
-        int   m_supportsHDR       = 0;
-        float m_minLuminance      = -1.0f;
-        int   m_maxLuminance      = -1;
-        int   m_maxAvgLuminance   = -1;
+        int   m_supportsWideColor  = 0;
+        int   m_supportsHDR        = 0;
+        float m_minLuminance       = -1.0f;
+        int   m_maxLuminance       = -1;
+        int   m_maxAvgLuminance    = -1;
+        int   m_referenceLuminance = -1;
     };
 }

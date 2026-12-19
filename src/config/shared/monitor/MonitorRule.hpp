@@ -65,6 +65,8 @@ namespace Config {
         int                m_maxLuminance    = -1;   // >= 0 overrides EDID
         int                m_maxAvgLuminance = -1;   // >= 0 overrides EDID
 
+        int                m_referenceLuminance = -1; // HDR reference white in nits, > 0 overrides the default
+
         drmModeModeInfo    m_drmMode = {};
         std::optional<int> m_vrr;
     };

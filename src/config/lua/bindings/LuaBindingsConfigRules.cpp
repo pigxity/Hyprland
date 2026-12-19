@@ -167,6 +167,11 @@ namespace {
              p.rule().m_maxAvgLuminance = sc<int>(*sc<const Config::INTEGER*>(v->data()));
              return true;
          }},
+        {"reference_luminance", []() -> ILuaConfigValue* { return new CLuaConfigInt(-1, -1, 10000); },
+         [](ILuaConfigValue* v, CMonitorRuleParser& p) {
+             p.rule().m_referenceLuminance = sc<int>(*sc<const Config::INTEGER*>(v->data()));
+             return true;
+         }},
     };
 
     inline constexpr SWorkspaceRuleFieldDesc WORKSPACE_RULE_FIELDS[] = {
