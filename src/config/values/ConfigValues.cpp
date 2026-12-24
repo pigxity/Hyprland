@@ -846,6 +846,8 @@ std::vector<SP<IValue>> Values::getConfigValues() {
         MS<String>("scrolling:direction", "Direction in which new windows appear and the layout scrolls", "right", {.refresh = Supplementary::REFRESH_LAYOUTS}),
         MS<Bool>("scrolling:wrap_focus", "Determines if column focus wraps around", true),
         MS<Bool>("scrolling:wrap_swapcol", "Determines if column movement wraps around", true),
+        MS<Bool>("scrolling:allow_overscroll_start", "Lets the tape scroll past the start, allowing focus_fit_method = center to also center the first column.", false,
+                 {.refresh = Supplementary::REFRESH_LAYOUTS}),
 
         /*
          * experimental:

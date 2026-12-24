@@ -4144,3 +4144,22 @@ TEST_CASE(scrollClosingUnfocusedLastColumnKeepsFocusedVisible) {
     ASSERT_CONTAINS(ACTIVE_AFTER, "class: c");
     ASSERT(Tests::getAttribute(ACTIVE_AFTER, "at"), AT_C);
 }
+
+TEST_CASE(scrollOverscrollStartFirstColumn) {
+    /*
+     With focus_fit_method = center, the first column can only be centered if the tape may scroll past its start,
+     which scrolling:allow_overscroll_start = true allows.
+    */
+
+    OK(getFromSocket("r/eval hl.config({ general = { layout = 'scrolling' }, scrolling = { focus_fit_method = 0, column_width = 0.6, allow_overscroll_start = false } })"));
+
+    SPAWN_KITTY("overscroll_a");
+    SPAWN_KITTY("overscroll_b");
+
+    OK(getFromSocket("/dispatch hl.dsp.focus({ window = 'class:overscroll_a' })"));
+    EXPECT(getFromSocket("/repl hl.get_scrolling_offset()").contains("-"), false);
+
+    OK(getFromSocket("/eval hl.config({ scrolling = { allow_overscroll_start = true } })"));
+    OK(getFromSocket("/dispatch hl.dsp.layout('center')"));
+    EXPECT_CONTAINS(getFromSocket("/repl hl.get_scrolling_offset()"), "-");
+}

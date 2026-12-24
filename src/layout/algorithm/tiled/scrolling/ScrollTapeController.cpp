@@ -39,11 +39,13 @@ const SStripData& CScrollTapeController::getStrip(size_t index) const {
 }
 
 void CScrollTapeController::setOffset(double offset) {
+    static const auto PALLOWOVERSCROLL = CConfigValue<Config::BOOL>("scrolling:allow_overscroll_start");
+
     if (getScrollInhibitor().isInhibited) {
         m_offset = getScrollInhibitor().offsetWhenInhibited;
         LOG(Log::DEBUG, "m_offset not set - scrolling inhibited");
     } else
-        m_offset = std::clamp<double>(offset, 0, std::numeric_limits<double>::max());
+        m_offset = *PALLOWOVERSCROLL ? offset : std::max(offset, 0.0);
 }
 
 void CScrollTapeController::adjustOffset(double delta) {
